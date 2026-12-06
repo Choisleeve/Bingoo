@@ -112,14 +112,17 @@ test("overlap suggestions find a conflict from either side and stop after it is 
   });
 });
 
-test("Email verification bypass applies only in the Railway test environment",()=>{
-  const settings={APP_ORIGIN:"https://bingoo.example.test",RAILWAY_ENVIRONMENT_NAME:"test",COBOARDER_TEST_SKIP_EMAIL_VERIFICATION:"1"};
+test("Production requires an explicit switch to pause email verification",()=>{
+  const settings={COBOARDER_REQUIRE_EMAIL:"",APP_ORIGIN:"https://bingoo.example.test",RAILWAY_ENVIRONMENT_NAME:"test",COBOARDER_TEST_SKIP_EMAIL_VERIFICATION:"1"};
   const previous=Object.fromEntries(Object.keys(settings).map(key=>[key,process.env[key]]));
   Object.assign(process.env,settings);
   try {
     assert.equal(emailRequired(),false);
     process.env.RAILWAY_ENVIRONMENT_NAME="production";
     assert.equal(emailRequired(),true);
+    process.env.COBOARDER_REQUIRE_EMAIL="0";
+    assert.equal(emailRequired(),false);
+    delete process.env.COBOARDER_REQUIRE_EMAIL;
     process.env.RAILWAY_ENVIRONMENT_NAME="test";
     delete process.env.COBOARDER_TEST_SKIP_EMAIL_VERIFICATION;
     assert.equal(emailRequired(),true);

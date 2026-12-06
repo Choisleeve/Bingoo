@@ -27,6 +27,6 @@ Railway Hobby 每月最低 5 美元，超出额度按实际用量计费。首次
 - 部署前确认是否只使用全新正式库。若 PM 要搬迁既有真实数据，先备份并确认数据和账号范围。开发库包含测试账号与试验数据。当前未向任何外部服务传输本地数据。
 - schema 迁移在启动首次就绪检查时以事务执行。已有 001 版自动记录基线并加上 002，跨实例用数据库锁串行。新库应用全部迁移。托管 PostgreSQL 账号需可创建 `coborder` schema；直连或支持事务的连接池均可，TLS 与连接策略以平台为准。发布前备份，回滚 Web 构建时保留增量 schema，数据库恢复通过备份在受控维护窗口实施。
 - `GET /api/health` 需响应 200 且 `database=postgres`。不可用时返回 503。确认控制台至少两个 Cron 执行成功、站内记录去重以及推送状态。核查生产反向代理日志对来宾令牌 URL 的处理。
-- HTTPS 上的邮件账号完成邮箱验证后才可进入工作空间。由两位测试者验证各自邮箱，互相邀请，用不同设备和网络完成同步、重登、越权、来宾有效期与撤销验证。验收结果记录在 [第二阶段验收报告](P0-ACCEPTANCE-PHASE2.md)。
+- HTTPS 默认要求先验证邮箱。正式站当前设置 `COBOARDER_REQUIRE_EMAIL=0` 暂停验证，邮箱唯一性仍由数据库约束。发信服务就绪后移除该变量并重新部署，尚未验证的账号会进入邮箱验证页。由两位测试者验证各自邮箱，互相邀请，用不同设备和网络完成同步、重登、越权、来宾有效期与撤销验证。验收结果记录在 [第二阶段验收报告](P0-ACCEPTANCE-PHASE2.md)。
 
 平台能力来自官方文档。 [PostgreSQL 服务](https://docs.railway.com/databases/postgresql) · [就绪检查](https://docs.railway.com/deployments/healthchecks) · [CLI 源码上传](https://docs.railway.com/cli/up)

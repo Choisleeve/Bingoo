@@ -30,7 +30,10 @@ export function FillDialog({actions,available,project,close}:{actions:Actions;av
   const saving=useRef(false),heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[step]);
   const projects=ofKind(snapshot.rows,"project").filter(row=>!row.data.archived);
-  const values:Values={city:"unknown",project:projects.find(row=>row.id===project)?.id??null,visibility:"shared",mode:"unknown",locked:false,...drafts[kind]};
+  const description=String(drafts[kind]?.title??"");
+  const hk=/香港|hong kong/i.test(description), sz=/深圳|shenzhen/i.test(description);
+  const hours=description.match(/(\d+(?:\.\d+)?)\s*(?:小时|小時|hours?\b)/i);
+  const values:Values={city:hk&&sz?"both":hk?"HK":sz?"SZ":"unknown",hours:hours?Number(hours[1]):undefined,project:projects.find(row=>row.id===project)?.id??null,visibility:"shared",mode:"unknown",locked:false,...drafts[kind]};
   const fields:Field[]=[...formFields(kind,actions,values.project as string|null,values),
     {key:"project",type:"select",options:[{value:"",label:t("none")},...projects.map(row=>({value:row.id,label:row.data.title}))]},
     {key:"visibility",type:"select",options:["shared","busy","private"].map(value=>({value,label:t(value)}))}];
@@ -65,9 +68,6 @@ export function FillDialog({actions,available,project,close}:{actions:Actions;av
         const text=String(values.title??"").trim();
         if(!text){setError("fillMissing");return;}
         set("title",text);
-        // Suggest a location only when the description names it. The city step confirms it.
-        const hk=/香港|hong kong/i.test(text), sz=/深圳|shenzhen/i.test(text);
-        if(!drafts[kind]?.city&&(hk||sz))set("city",hk&&sz?"both":hk?"HK":"SZ");
       }
       const [start,end]=keys(current).map(key=>values[key]);
       if(start&&end&&Date.parse(String(start))>=Date.parse(String(end))){setError("fillOrder");return;}

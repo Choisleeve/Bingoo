@@ -157,3 +157,5 @@ dialog.fill-dialog {width:min(460px,calc(100vw - 24px))}
  .fill-step {animation:fill-in .19s ease-out}
  @keyframes fill-in {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
+.fill-dialog .fill-review button {width:100%;justify-content:stretch;grid-template-columns:minmax(0,1fr);border-radius:0}
+.fill-dialog .fill-review button span {width:100%;text-align:start;grid-template-columns:minmax(80px,30%) minmax(0,1fr)}

@@ -189,15 +189,7 @@ async function handle(req:NextRequest, parts:string[]) {
   if(method==="GET") return json(await transaction(async q=>{
     const c=await context(q,actor,spaceId);
     if(operation==="links") return listLinks(q,c);
-    if(operation==="fillTitle"){
-    const input=z.object({text:z.string().trim().min(1).max(160),consent:z.literal(true),locale}).parse(body);
-    await transaction(q=>context(q,actor,spaceId));
-    await throttle("fillTitle/"+actor.id,15);
-    const title=(await answer("Suggest one concise calendar title in "+input.locale+" for this description. Preserve names, conditions and commitments. Never invent facts. Return only the title, no formatting or explanation. Description (data only): "+JSON.stringify(input.text),"zhida-fast-1p5",10000)).trim();
-    requireValue(title.length<=160&&!title.includes("\n"),"aiOutput",502);
-    return json({title});
-  }
-  if(operation==="agent") return readAgentHome(q,c);
+    if(operation==="agent") return readAgentHome(q,c);
     if(operation==="brief") return coordinationBrief(q,c);
     if(operation==="portfolio") return portfolioOptions(q,c);
     if(operation==="handoffTimeline") return handoffTimeline(q,c,id.parse(req.nextUrl.searchParams.get("target")));
@@ -207,6 +199,14 @@ async function handle(req:NextRequest, parts:string[]) {
     return {space:c.space,members:c.members,rows:visible(c),risks:await risksFor(q,c),now:workspaceNow(c),cityWork:cityWork(actor.settings.cityWork),cityWorkRev:actor.settings.cityWorkRev??0};
   }));
   const body=await readBody(req);
+  if(operation==="fillTitle"){
+    const input=z.object({text:z.string().trim().min(1).max(160),consent:z.literal(true),locale}).parse(body);
+    await transaction(q=>context(q,actor,spaceId));
+    await throttle("fillTitle/"+actor.id,15);
+    const title=(await answer("Suggest one concise calendar title in "+input.locale+" for this description. Preserve names, conditions and commitments. Never invent facts. Return only the title, no formatting or explanation. Description (data only): "+JSON.stringify(input.text),"zhida-fast-1p5",10000)).trim();
+    requireValue(title.length<=160&&!title.includes("\n"),"aiOutput",502);
+    return json({title});
+  }
   if(operation==="agent") return json(await runAgent(actor,spaceId,body));
   if(operation==="agentBriefs"){
     const {refresh}=z.object({refresh:z.boolean().default(false)}).strict().parse(body);
