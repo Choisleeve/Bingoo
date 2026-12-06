@@ -1,0 +1,70 @@
+@media(prefers-reduced-motion:no-preference) {
+  :root {
+    --motion-ease:cubic-bezier(.2,.7,.25,1);
+    --motion-fast:150ms;
+    --motion-panel:180ms;
+  }
+  .assistant {
+    --drawer-x:10px;
+    --drawer-y:0px;
+    animation:drawer-in var(--motion-panel) var(--motion-ease);
+  }
+  .assistant[data-closing="true"] {
+    pointer-events:none;
+    animation:drawer-out var(--motion-fast) ease-in both;
+  }
+  @media(max-width:650px) {
+    .app-shell .assistant {
+      animation:assistant-sheet-in 260ms cubic-bezier(.2,.7,.25,1) both;
+      transition:height 240ms cubic-bezier(.2,.7,.25,1);
+    }
+    .app-shell .assistant[data-dragging] {transition:none}
+    .app-shell .assistant[data-closing="true"] {animation:assistant-sheet-out 200ms ease-in both}
+  }
+  dialog[open] {animation:dialog-in var(--motion-panel) var(--motion-ease)}
+  dialog[open]::backdrop {animation:backdrop-in var(--motion-panel) ease-out}
+  .popover {
+    transform-origin:top right;
+    animation:menu-in var(--motion-fast) var(--motion-ease);
+  }
+  .workspace,.sandbox-preview-conclusion {animation:workspace-in var(--motion-panel) var(--motion-ease)}
+  .assistant-tabs button,.phone-nav a,.segmented button,.desktop-rail nav a,.desktop-rail nav button,
+  .timeline-list button,.week-choices label,.handover-steps i {
+    transition:background-color var(--motion-fast) ease,color var(--motion-fast) ease,border-color var(--motion-fast) ease;
+  }
+  .project-card,.agenda-entry,.assistant-fab {
+    transition:transform 110ms ease,background-color var(--motion-fast) ease,border-color var(--motion-fast) ease;
+  }
+  :is(.project-card,.agenda-entry,.assistant-fab):active {transform:scale(.987)}
+  .toast-message {
+    animation:toast-enter var(--motion-fast) var(--motion-ease), toast-out 140ms ease 3060ms forwards;
+  }
+}
+@keyframes drawer-in {
+  from {opacity:0;transform:translate(var(--drawer-x),var(--drawer-y))}
+  to {opacity:1;transform:translate(0,0)}
+}
+@keyframes drawer-out {
+  from {opacity:1;transform:translate(0,0)}
+  to {opacity:0;transform:translate(var(--drawer-x),var(--drawer-y))}
+}
+@keyframes assistant-sheet-in {from {transform:translateY(100%)} to {transform:translateY(0)}}
+@keyframes assistant-sheet-out {from {transform:translateY(0)} to {transform:translateY(100%)}}
+@keyframes dialog-in {
+  from {opacity:0;transform:translateY(7px) scale(.99)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes backdrop-in {from {opacity:0} to {opacity:1}}
+@keyframes menu-in {
+  from {opacity:0;transform:translateY(-4px) scale(.985)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes toast-out {
+  from {opacity:1;transform:translateY(0)}
+  to {opacity:0;transform:translateY(4px)}
+}
+
+@keyframes workspace-in {
+  from {opacity:.4;transform:translateY(5px)}
+  to {opacity:1;transform:translateY(0)}
+}

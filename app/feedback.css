@@ -1,0 +1,72 @@
+.toast-layer {
+  position:fixed;
+  z-index:60;
+  inset-inline-end:max(22px,env(safe-area-inset-right));
+  inset-block-end:max(22px,env(safe-area-inset-bottom));
+  max-inline-size:min(340px,calc(100vw - 44px));
+  min-inline-size:min(112px,calc(100vw - 44px));
+  pointer-events:none;
+}
+.toast-message {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-block-size:42px;
+  padding:7px 13px 7px 8px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--paper);
+  color:var(--ink);
+
+  font-weight:630;
+  overflow-wrap:anywhere;
+  animation:toast-enter 150ms ease-out;
+}
+.toast-text {min-inline-size:0;overflow-wrap:break-word}
+.toast-symbol {
+  display:grid;
+  place-items:center;
+  flex:0 0 26px;
+  block-size:26px;
+  border-radius:50%;
+  background:var(--life-wash);
+  color:var(--life-text);
+}
+dialog>.toast-layer {
+  inset-inline:auto;
+  left:50%;
+  width:max-content;
+  transform:translateX(-50%);
+}
+.confirm-notice>div {display:grid;gap:8px}
+.detail-risks .notice small {display:block;margin-block-start:3px}
+@keyframes toast-enter {
+  from {opacity:0;transform:translateY(5px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@media(max-width:650px) {
+  .toast-layer {
+    inset-inline:auto;
+    left:50%;
+    bottom:calc(66px + env(safe-area-inset-bottom));
+    width:max-content;
+    max-inline-size:calc(100vw - 32px);
+    transform:translateX(-50%);
+  }
+  dialog>.toast-layer {bottom:max(16px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce) {
+  .toast-message {animation:none}
+}
+.inline-feedback {display:flex;align-items:flex-start;gap:8px;overflow-wrap:anywhere}
+.inline-feedback>svg {flex:none;margin-top:2px}
+.inline-feedback>div {min-inline-size:0}
+.inline-feedback.error {border:1px solid color-mix(in srgb,var(--risk) 30%,var(--line))}
+.inline-feedback.notice:not(.caution) {background:var(--subtle);color:var(--muted)}
+.inline-feedback.notice.caution {border:1px solid color-mix(in srgb,var(--risk) 28%,var(--line))}
+.inline-feedback.status {background:transparent;color:var(--muted);padding:3px 0;font-weight:550}
+.inline-feedback.status>svg {animation:feedback-spin 1.1s linear infinite}
+@keyframes feedback-spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce) {
+  .inline-feedback.status>svg {animation:none}
+}

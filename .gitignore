@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.coborder/
+.env*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+playwright-report/
+.codex/
+output/
+test-results/
+next-env.d.ts
+zhihu-2/
+刘看山素材/
+未命名文件夹/
+CoBorder_UI_Design_Kit_V1.0.zip

@@ -1,0 +1,75 @@
+/* Shared record editor and review dialogs */
+.dialog-form {
+  --form-gutter:20px;
+  overflow:hidden;
+  background:var(--approved-panel,var(--paper));
+}
+.dialog-form>.dialog-inner {
+  display:flex;
+  flex-direction:column;
+  max-height:inherit;
+  padding:0;
+  overflow:hidden;
+}
+.dialog-form>.dialog-inner>header {
+  flex:none;
+  position:static;
+  margin:0;
+  padding:10px var(--form-gutter);
+}
+.dialog-form-body {
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:16px var(--form-gutter) 20px;
+  scroll-padding-block:12px;
+}
+.dialog-form-footer {
+  display:grid;
+  flex:none;
+  gap:8px;
+  padding:10px var(--form-gutter) max(10px,env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+  background:var(--approved-panel,var(--paper));
+}
+.dialog-form-footer>* {min-width:0}
+.dialog-form-footer .danger {margin-inline-end:auto}
+
+.people-select {gap:.35rem}
+.people-control {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.people-control>.icon {min-height:42px}
+.people-select [role=status] {display:block;margin-block-start:4px}
+.event-privacy {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:4px 10px;min-inline-size:0}
+.event-privacy label {justify-content:flex-start;padding-inline:4px;line-height:1.35}
+.event-privacy label:has(:disabled) {color:var(--muted)}
+.event-privacy-help {grid-column:1/-1;padding-inline:4px;line-height:1.45}
+
+@media(min-width:651px) {
+  :is(.dialog-inner,.form-panel,.formgrid,.assistant form,.auth-shell) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    box-sizing:border-box;
+    min-inline-size:0;
+    max-inline-size:100%;
+  }
+  :is(.dialog-inner,.form-panel,.formgrid,.assistant form,.auth-shell) :is(input:not([type=checkbox],[type=radio]),select:not([multiple])) {
+    height:42px;
+    min-height:42px;
+  }
+  :is(.dialog-inner,.form-panel,.formgrid,.assistant form,.auth-shell) select:not([multiple]) {
+    appearance:none;
+    padding-block:0;
+    padding-inline-end:28px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:right 14px center,right 9px center;
+    background-size:5px 5px;
+    background-repeat:no-repeat;
+  }
+  .formgrid {align-items:start}
+  .formgrid>label:not(.checkbox),.choice-field legend {font-size:.9rem;line-height:1.4}
+  .choice-field legend {margin-bottom:.35rem}
+  .formgrid>.checkbox {align-self:center}
+}
+@media(max-width:650px) {
+  .dialog-form {--form-gutter:var(--phone-gutter,16px)}
+  .people-control>.icon {min-height:var(--phone-control,42px)}
+}

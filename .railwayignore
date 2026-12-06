@@ -1,0 +1,7 @@
+.env*
+.coborder/
+.next/
+node_modules/
+zhihu-2/
+刘看山素材/
+docs/
