@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-正式 Web 与独立 PostgreSQL 已在 Railway production 运行，测试站使用独立服务和数据库。正式定时入口可通过服务器密钥调用。创建正式 Cron 时，平台返回免费资源配额已满。
+正式 Web 与独立 PostgreSQL 已在 Railway production 运行，测试站使用独立服务和数据库。正式定时入口可通过服务器密钥调用。创建正式 Cron 时，平台返回免费资源配额已满。2026 年 12 月 7 日已将独立调度部署到 Cloudflare，Worker 名为 bingoo-production-cron，每五分钟调用正式接口。
 
 可选择升级当前 Railway 工作区，或将每五分钟的触发任务部署至 Cloudflare Workers。两种方式均调用同一个正式接口，业务数据由现有正式后端处理。
 
@@ -28,7 +28,7 @@ PM 只需注册并登录 Cloudflare，完成部署用的浏览器授权。部署
 5. Cron 配置传播可能需要最多十五分钟。查看 Worker 日志，验证至少两次自然触发、正式后端成功响应和零失败。只在此后记录自动调度验收通过。
 6. 使用其中一个正式调度来源。若迁回 Railway，先将 Cloudflare crons 设为空并部署，再启用 Railway Cron。
 
-本地已安装的 CLI 位于 .coborder/cloudflare-tools/node_modules/.bin/wrangler。Worker 构建不依赖前端部署，无需迁移正式数据库。当前尚缺 Cloudflare 登录授权，不能将本地检查记录为云端自然触发。 [Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/)
+本地已安装的 CLI 位于 .coborder/cloudflare-tools/node_modules/.bin/wrangler。Worker 构建不依赖前端部署，无需迁移正式数据库。Cloudflare 浏览器授权已完成，Worker 版本 9180f149-a822-436f-ba03-ee348344f43d 已发布。首次初始化创建账号子域 bingoo-scheduler-f92c76d7.workers.dev，Worker 的公开访问及预览保持关闭。正式 Secret 已通过临时受限文件部署并删除本机临时文件。北京时间 16:30:52、16:35:52 两次自然触发均成功，后台任务恢复和晨报生成已验收。详细结果见 DEVELOPMENT_STATUS.md。 [Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/)
 
 ## PM 操作清单
 

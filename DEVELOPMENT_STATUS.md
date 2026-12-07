@@ -1,5 +1,15 @@
 # Bingoo 1.0 开发进展
 
+## 2026 年 12 月 7 日 · Cloudflare 正式调度发布
+
+- PM 完成 Cloudflare 浏览器授权，部署独立 Worker bingoo-production-cron，版本 9180f149-a822-436f-ba03-ee348344f43d，Cron 为每五分钟执行一次。
+- Cloudflare API 复查计划已保存，CRON_SECRET 为 secret_text，公开访问与预览均关闭。首次初始化使用账号子域 bingoo-scheduler-f92c76d7.workers.dev。部署未调用付费订阅接口。
+- 正式调度密钥通过权限受限的临时文件上传，上传后删除临时文件。授权凭据加密存储并由 macOS 钥匙串保护。
+- 首次自然触发发现 Cloudflare 不支持原请求的 redirect=error，已改为 manual 并拒绝所有非成功响应，补充 302 不跟随跳转的测试后重新部署。
+- 北京时间 16:30:52、16:35:52 两次自然触发均成功，失败数为 0。第一次产生 17 条站内通知、1 份晨报并推进 1 个后台任务。第二次计数全为 0，无重复生成。
+- 独立正式验收账号的任务从 running/version 4 自动恢复为 tracking/version 5，晨报真实落库。验收结束后该账号授权等级降回 1，停止其持续后台测试。
+- 正式后台自然调度、任务恢复及自动简报生成已通过本轮验收。此次未验收真机 Push 送达。32 项测试、类型检查及 lint 通过，原始日志保存于 .coborder/cloudflare-natural-runs.jsonl 与 cloudflare-acceptance.json。
+
 ## 2026 年 12 月 7 日 · 外部正式调度准备
 
 - 增加 deployment/cloudflare-cron 的独立 Worker，每五分钟调用现有正式接口，只需 APP_ORIGIN 与服务器 Secret。关闭公开访问及预览地址，日志只包含计数。
