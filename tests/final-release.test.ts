@@ -114,6 +114,12 @@ test("guided workflow calculates and applies with role-scoped demo approvals and
     assert.equal((proposal.data.execution as {deliveryDelta:number}).deliveryDelta,0);
     const timeline=await handoffTimeline(q,c,end.target);
     assert.equal(timeline?.waits,15*60_000);
+    const hand=ofKind(c.rows,"handover").find(row=>row.id===end.target)!;
+    const actual=Date.parse(hand.data.actual!);
+    const waiting={...hand,data:{...hand.data,acknowledged:null}};
+    const replay={...c,clock:actual+5*60_000,rows:c.rows.map(row=>row.id===hand.id?waiting:row)};
+    assert.equal((await handoffTimeline(q,replay,end.target))?.waits,5*60_000);
+
     const next=await startGuided(q,null,false);
     assert.notEqual(next.workspace,workspace);
     assert.equal((await readGuided(q,actor)).workspace,workspace);

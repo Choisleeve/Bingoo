@@ -14,6 +14,7 @@ import {isLocale} from "./i18n";
 export async function handoffTimeline(q:Query,c:Context,id:string) {
   const hand=get(c,id,"handover") as Entry<"handover">;
   const schedule=await schedulingInput(q,c);
+  const now=c.clock??Date.now();
   const tasks=ofKind(schedule.rows,"task");
   const sender=tasks.find(row=>row.id===hand.data.before),receiver=tasks.find(row=>row.id===hand.data.after);
   const planned=Number.isFinite(stamp(hand.data.expected))?stamp(hand.data.expected):null;
@@ -31,8 +32,8 @@ export async function handoffTimeline(q:Query,c:Context,id:string) {
     hand.data.protocol?.senderTeam??sender?.data.team??null,sender?.data.city??hand.data.city);
   const receiverRule=resolveWorking(schedule.rows,hand.data.receiver??receiver?.data.assignee??null,hand.project_id,
     hand.data.protocol?.receiverTeam??receiver?.data.team??null,receiver?.data.city??hand.data.city);
-  const measure=compare(schedule.rows,{...hand,data:{...hand.data,state:"received"}},{expected:hand.data.expected,windowEnd:hand.data.windowEnd},Date.now(),schedule.busy);
-  const waits=delivered===null?null:Math.max(0,(received??Math.min(Date.now(),viewEnd))-delivered);
+  const measure=compare(schedule.rows,{...hand,data:{...hand.data,state:"received"}},{expected:hand.data.expected,windowEnd:hand.data.windowEnd},now,schedule.busy);
+  const waits=delivered===null?null:Math.max(0,(received??Math.min(now,viewEnd))-delivered);
   return {start:anchor,end:viewEnd,limited:viewEnd<end,planned,delivered,received,cutoff,confirmation,waits,
     sender:fromRule?workingIntervals(anchor,viewEnd,fromRule):null,
     receiver:receiverRule?workingIntervals(anchor,viewEnd,receiverRule):null,
