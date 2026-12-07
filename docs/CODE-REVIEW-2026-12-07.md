@@ -43,6 +43,10 @@
 - 正式 Push 服务端密钥已配置，真机送达仍待 iOS、Android 授权测试。PWA 真机安装、港深两地网络访问待实测。
 - 登录邮箱当前只能保证账号唯一，邮箱所有权需邮件服务恢复后验证。
 
+## 外部调度补充检查
+
+deployment/cloudflare-cron/worker.ts 与配置完成审查，tests/cron-worker.test.ts 覆盖请求鉴权、HTTPS 配置、HTTP 失败与业务失败。全套现为 32 项测试，类型检查及 lint 通过。Wrangler dry-run 通过，本机处理函数调用正式站成功。账号尚未授权，Cloudflare 自然触发未验收。
+
 ## 文件覆盖清单
 
 以下按文件列出本轮检查路径。静态覆盖与核心业务人工核查共同构成本轮审查，未宣称每一行均经过独立人工复审。

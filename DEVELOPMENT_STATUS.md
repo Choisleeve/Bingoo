@@ -1,5 +1,12 @@
 # Bingoo 1.0 开发进展
 
+## 2026 年 12 月 7 日 · 外部正式调度准备
+
+- 增加 deployment/cloudflare-cron 的独立 Worker，每五分钟调用现有正式接口，只需 APP_ORIGIN 与服务器 Secret。关闭公开访问及预览地址，日志只包含计数。
+- Wrangler 4.171.0 dry-run 构建通过。由本机执行同一处理函数，正式站返回 notices=0、pushAttempts=0、briefs=0、progressed=0、failures=0。此项为正式接口检查，云端自然触发仍待账号授权和部署。
+- 32 项测试、类型检查和 lint 通过。新增测试覆盖鉴权请求、禁止重定向、配置校验、HTTP 错误及业务失败报告。
+- Cloudflare CLI 返回未登录。Railway 升级付费与 Cloudflare 账号授权都需 PM 操作。详细步骤已写入 [部署文档](docs/DEPLOYMENT.md)。未启动付费订阅，未将正式凭据传至 Cloudflare。
+
 ## 2026 年 12 月 7 日 · 上线修复与全库发布审查
 
 - 正式站部署 7567a023-e9a3-460b-8e8d-7479729515ba、测试站部署 7c72ea9e-1bed-479f-8ff3-668cceec53bf 均成功。正式站访客入口改为同站访问隔离演示服务，WebKit 手机视口从首页访客登录进入真实演示日历，普通账号会话保持隔离。
