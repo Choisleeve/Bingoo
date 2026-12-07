@@ -8,7 +8,7 @@ const worker = {
 
     const response = await fetch(origin.origin + "/api/cron", {
       headers: { Authorization: "Bearer " + env.CRON_SECRET },
-      redirect: "error",
+      redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(59_000)
     });

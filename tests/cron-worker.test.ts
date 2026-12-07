@@ -8,7 +8,7 @@ test("external scheduler authenticates only to the configured HTTPS service and 
   const call = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     assert.equal(url, env.APP_ORIGIN + "/api/cron");
     assert.equal(new Headers(init.headers).get("authorization"), "Bearer test-only");
-    assert.equal(init.redirect, "error");
+    assert.equal(init.redirect, "manual");
     return Response.json(reply);
   });
   t.mock.method(console,"log",()=>{});
@@ -17,6 +17,8 @@ test("external scheduler authenticates only to the configured HTTPS service and 
   await assert.rejects(worker.scheduled(null,env),/failed jobs/);
   call.mock.mockImplementation(async()=>new Response(null,{status:503}));
   await assert.rejects(worker.scheduled(null,env),/HTTP 503/);
+  call.mock.mockImplementation(async()=>new Response(null,{status:302,headers:{Location:"https://other.example"}}));
+  await assert.rejects(worker.scheduled(null,env),/HTTP 302/);
   const count=call.mock.callCount();
   await assert.rejects(worker.scheduled(null,{...env,APP_ORIGIN:"http://insecure.example"}),/configuration/);
   assert.equal(call.mock.callCount(),count);
