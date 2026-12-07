@@ -109,6 +109,7 @@ test("guided workflow calculates and applies with role-scoped demo approvals and
     const c=await context(q,actor,workspace);
     const proposal=ofKind(c.rows,"proposal").find(row=>row.id===end.proposal)!;
     assert.equal(proposal.data.status,"applied");
+    assert.equal(dateKey(Date.parse(String(proposal.data.appliedAt))), "2026-12-17");
     assert.ok(proposal.data.negotiationId);
     assert.equal((proposal.data.execution as {confirmedAcceptance:boolean;deliveryDelta:number}).confirmedAcceptance,true);
     assert.equal((proposal.data.execution as {deliveryDelta:number}).deliveryDelta,0);

@@ -343,7 +343,7 @@ export async function decide(q:Query,c:Context,id:string,version:number,action:"
     const current=get(c,target,"handover");
     requireValue(current.version===expectedVersion,"stale",409);
     if(candidate.linked) requireValue(get(c,candidate.linked.id,candidate.linked.kind).version===candidate.linked.version,"stale",409);
-    const approvals=[...approved,{user:c.user.id,at:new Date().toISOString()}];
+    const approvals=[...approved,{user:c.user.id,at:new Date(workspaceNow(c)).toISOString()}];
     await update(q,c,proposal,{...proposal.data,approvals,status:approvals.length===requiredUsers.length?"ready":"awaiting"},"member");
   } else if(action==="reject") {
     requireValue(["awaiting","ready"].includes(status)&&(requiredUsers.includes(c.user.id)||canManage(c,proposal.project_id)),"forbidden",403);
@@ -365,7 +365,7 @@ export async function decide(q:Query,c:Context,id:string,version:number,action:"
     const updated=await update(q,c,row,{...row.data,...candidate.change},"scheduler");
     const log=await audit(q,c,"applied",updated,row);
     if(linkedVersion) await update(q,c,log,{...log.data,linked:{...candidate.linked,version:linkedVersion}},"scheduler");
-    const applied=await update(q,c,proposal,{...proposal.data,status:"applied",appliedAt:new Date().toISOString(),auditId:log.id},"member");
+    const applied=await update(q,c,proposal,{...proposal.data,status:"applied",appliedAt:new Date(workspaceNow(c)).toISOString(),auditId:log.id},"member");
     for(const owner of new Set([proposal.owner,...requiredUsers])) {
       await followup(q,c,owner,"planExecutionFollowup",applied,log.id);
     }

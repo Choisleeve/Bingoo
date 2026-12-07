@@ -71,7 +71,11 @@ export function SchedulePlans({actions,openPortfolio=false}:{actions:Actions;ope
   return <section className="stack schedule-center">
     <header className="page-heading">
       <h1><CalendarClock size={22}/>{t("plans")}</h1>
-      <div className="button-group plan-create-actions"><CityWindowButton actions={actions}/>{projects.length>1&&snapshot.space.role!=="member"&&<button className="secondary" onClick={()=>setPortfolio(true)}>{t("portfolioTitle")}</button>}{handovers.length>0&&<button className="primary" aria-expanded={creating} onClick={()=>setCreating(!creating)}><Plus size={17}/>{t("createPlan")}</button>}</div>
+      <div className="button-group plan-create-actions">
+        <CityWindowButton actions={actions}/>
+        {handovers.length>0&&<button className="primary" aria-expanded={creating} onClick={()=>setCreating(!creating)}><Plus size={17}/>{t("createPlan")}</button>}
+        {projects.length>1&&snapshot.space.role!=="member"&&<button className="secondary" onClick={()=>setPortfolio(true)}>{t("portfolioTitle")}</button>}
+      </div>
     </header>
     {portfolio&&<PortfolioSandbox actions={actions} close={()=>setPortfolio(false)}/>}
     {creating&&<section className="surface form-panel stack">

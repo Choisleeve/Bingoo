@@ -169,5 +169,9 @@ dialog .dialog-inner,.dialog-form-body,.sandbox-preview-scroll {overscroll-behav
   .schedule-center .plan-create-actions {flex:none;max-width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
   .schedule-center .plan-create-actions button {justify-content:center;min-height:48px}
 }
-.plan-create-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
-.plan-create-actions:not(:has(>.primary)) {grid-template-columns:1fr}
+@media(min-width:651px){
+  .plan-create-actions {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:100%}
+}
+@media(max-width:650px){
+  .plan-create-actions > button:nth-child(3) {grid-column:1/-1}
+}

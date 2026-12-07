@@ -3,7 +3,7 @@ import { verifyCalendarMoves } from "./agent-location";
 import type { Query } from "./db";
 import { ofKind, type Entry } from "./model";
 import { requireValue } from "./security";
-import { audit, canSee, get, insert, touch, update, type Context } from "./workspace";
+import { audit, canSee, get, insert, touch, update, workspaceNow, type Context } from "./workspace";
 
 export const isCalendarPlan=(row:Entry):row is Entry<"proposal">=>row.kind==="proposal"&&(row.data as Record<string,unknown>).planKind==="calendarBatch";
 
@@ -41,7 +41,7 @@ export async function decideCalendarPlan(q:Query,c:Context,id:string,version:num
     requireValue(canReview&&data.status==="awaiting"&&!data.approvals.some(item=>item.user===c.user.id),"forbidden",403);
     const events=ofKind(c.rows,"event");
     requireValue(data.moves.every(move=>events.some(row=>row.id===move.id&&row.version===move.version)),"planStale",409);
-    const approvals=[...data.approvals,{user:c.user.id,at:new Date().toISOString()}];
+    const approvals=[...data.approvals,{user:c.user.id,at:new Date(workspaceNow(c)).toISOString()}];
     await update(q,c,plan,{...data,approvals,status:approvals.length===data.requiredUsers.length?"ready":"awaiting"},"member");
   }else if(action==="reject"){
     requireValue((owner||canReview)&&["awaiting","ready"].includes(data.status),"forbidden",403);

@@ -31,7 +31,7 @@
   }
   .auth-welcome-actions {grid-row:6;display:grid;gap:6px;width:min(calc(100% - 32px),390px)}
   .auth-welcome-actions .primary {
-    min-height:48px;border-color:transparent;border-radius:13px;background:#6288c2;color:#fff;
+    min-height:48px;border-color:transparent;border-radius:13px;background:#486da7;color:#fff;
     font-size:1.25rem;font-weight:700;
   }
   .auth-welcome-actions .primary:active {background:#5176af}

@@ -123,7 +123,8 @@ async function deliver() {
   return pending.length;
 }
 export async function runFollowups() {
-  const list=await transaction(async q=>(await q<{id:string;owner:string}>("SELECT id,owner FROM workspaces")).rows);
+  const list=await transaction(async q=>(await q<{id:string;owner:string}>(`SELECT w.id,w.owner FROM workspaces w
+    WHERE NOT EXISTS (SELECT 1 FROM guided_visits g WHERE w.owner IN (g.owner,g.sender,g.reviewer))`)).rows);
   let notices=0;
   for(const row of list) {
     notices+=await transaction(async q=>{

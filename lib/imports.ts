@@ -3,7 +3,7 @@ import type { Query } from "./db";
 import { ofKind, schemas, type Entry } from "./model";
 import { hash, requireValue } from "./security";
 import { draftSchema } from "./zhihu";
-import { get, insert, manager, schedulingInput, touch, update, validateRecord, type Context } from "./workspace";
+import { get, insert, manager, schedulingInput, touch, update, validateRecord, workspaceNow, type Context } from "./workspace";
 import {evaluate,hasCycle} from "./schedule";
 
 const normalize=(label:string)=>label.normalize("NFKC").trim().toLowerCase();
@@ -32,7 +32,7 @@ export async function checkProjectDraft(q:Query,c:Context,id:string,version:numb
       expected:item.expected,windowEnd:item.windowEnd,before:item.before?requireValue(taskIds.get(normalize(item.before)),"badReference"):null,
       after:item.after?requireValue(taskIds.get(normalize(item.after)),"badReference"):null})}));
   const schedule=await schedulingInput(q,c);
-  const risks=evaluate([...schedule.rows,...taskRows,...transfers],Date.now(),schedule.busy);
+  const risks=evaluate([...schedule.rows,...taskRows,...transfers],workspaceNow(c),schedule.busy);
   return [...taskRows,...transfers].flatMap(task=>{
     const found=risks.filter(risk=>risk.id===task.id).filter(risk=>risk.code!=="dependency").map(({code,available,required})=>({code,available,required}));
     if(task.kind==="task"&&task.data.due&&task.data.dependencies.some(dep=>{
@@ -96,8 +96,8 @@ export async function confirmDraft(q:Query,c:Context,id:string,version:number,in
   for(const handover of draft.handovers) {
     const old=ofKind(c.rows,"handover").find(item=>item.project_id===project.id&&normalize(item.data.title)===normalize(handover.title));
     const data=schemas.handover.parse({...old?.data,title:handover.title,provider:member(handover.provider)??old?.data.provider,
-      receiver:member(handover.receiver)??old?.data.receiver,before:handover.before?tasks.get(normalize(handover.before)):old?.data.before,
-      after:handover.after?tasks.get(normalize(handover.after)):old?.data.after,expected:handover.expected??old?.data.expected,
+      receiver:member(handover.receiver)??old?.data.receiver,before:handover.before?requireValue(tasks.get(normalize(handover.before)),"badReference"):old?.data.before,
+      after:handover.after?requireValue(tasks.get(normalize(handover.after)),"badReference"):old?.data.after,expected:handover.expected??old?.data.expected,
       windowEnd:handover.windowEnd??old?.data.windowEnd,hours:handover.hours??old?.data.hours});
     validateRecord(c,"handover",data,project.id,old?.id??randomUUID());
     if(old) {

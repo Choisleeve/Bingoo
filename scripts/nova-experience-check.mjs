@@ -119,7 +119,7 @@ try{
         await assistant.getByText("已记录通勤",{exact:true}).waitFor();
         await device.page.screenshot({path:output+"/desktop-20-weekly.png",animations:"disabled",scale:"css"});
       }
-      await assistant.getByRole("button",{name:"收起助手"}).click();
+      await assistant.getByRole("button",{name:"收起看山AI助手"}).click();
       await assistant.waitFor({state:"hidden"});
       assert.equal(await device.page.locator("main .nova-brief").count(),0);
     }

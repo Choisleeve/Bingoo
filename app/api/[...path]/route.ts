@@ -24,6 +24,8 @@ import {advanceGuided,GUIDED_COOKIE,guidedCommand,guidedEnabled,guidedVisit,read
 import {decidePortfolio,portfolioOptions,submitPortfolio} from "@/lib/portfolio";
 import {handoffTimeline,localizedHandoff,saveTemplateVersion,templateVersions} from "@/lib/handoff-detail";
 
+import {guestRequest,guestServiceOrigin} from "@/lib/guest-service";
+
 export const dynamic="force-dynamic";
 export const maxDuration=60;
 const locale=z.enum(["zh-CN","zh-HK","en"]);
@@ -71,6 +73,10 @@ async function handle(req:NextRequest, parts:string[]) {
   const guided=req.headers.get("x-bingoo-experience")==="1";
   const secret=req.cookies.get(guided?GUIDED_COOKIE:SESSION)?.value;
   if(method==="POST") origin(req);
+  if(guided&&!guidedEnabled()){
+    const upstream=guestServiceOrigin();
+    if(upstream)return guestRequest(req,upstream,parts,method==="POST"?await readBody(req):undefined);
+  }
   if(parts[0]==="experience"||guided)requireValue(guided&&guidedEnabled(),"missingRecord",404);
   if(route==="experience/start"&&method==="POST"){
     const {reset,free,resume}=z.object({reset:z.boolean().default(false),free:z.boolean().default(false),resume:z.boolean().default(false)}).strict().parse(await readBody(req));

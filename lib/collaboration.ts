@@ -2,7 +2,7 @@ import {experienceGroup} from "./city-language";
 import type { Query } from "./db";
 import { assignedUser, ofKind, schemas, type Entry } from "./model";
 import { requireValue } from "./security";
-import { canManage, canSee, get, insert, manager, risksFor, touch, update, visible, type Context } from "./workspace";
+import { canManage, canSee, get, insert, manager, risksFor, touch, update, visible, workspaceNow, type Context } from "./workspace";
 
 export async function negotiate(q:Query,c:Context,target:string,message:string) {
   const handover=get(c,target,"handover") as Entry<"handover">;
@@ -14,7 +14,7 @@ export async function negotiate(q:Query,c:Context,target:string,message:string) 
     requireValue(canSee({...c,user:{...c.user,id:member.id},space:{...c.space,role:member.role}},handover),"reviewerAccess",409);
   }
   requireValue(!ofKind(c.rows,"negotiation").some(row=>row.data.target===target&&row.data.status==="open"),"negotiationExists",409);
-  const result=await insert(q,c,"negotiation",{target,participants,status:"open",messages:[{user:c.user.id,message,at:new Date().toISOString()}]},
+  const result=await insert(q,c,"negotiation",{target,participants,status:"open",messages:[{user:c.user.id,message,at:new Date(workspaceNow(c)).toISOString()}]},
     {project:handover.project_id});
   for(const owner of participants.filter(user=>user!==c.user.id)) {
     await insert(q,c,"notification",{category:"negotiation",target:result.id,read:false},{owner,project:result.project_id,visibility:"private"});
@@ -29,7 +29,7 @@ export async function respondNegotiation(q:Query,c:Context,id:string,version:num
   if(stance)requireValue(!close&&Array.isArray(row.data.participants)&&row.data.participants.includes(c.user.id),"forbidden",403);
   const messages=row.data.messages as {user:string;message:string;at:string}[];
   requireValue(messages.length<100,"tooLarge",409);
-  const result=await update(q,c,row,{...row.data,status:close?"resolved":"open",messages:[...messages,{user:c.user.id,message,at:new Date().toISOString(),stance}]},"member");
+  const result=await update(q,c,row,{...row.data,status:close?"resolved":"open",messages:[...messages,{user:c.user.id,message,at:new Date(workspaceNow(c)).toISOString(),stance}]},"member");
   const owners=[...new Set([row.owner,...row.data.participants as string[]])].filter(owner=>owner!==c.user.id);
   for(const owner of owners) await insert(q,c,"notification",{category:"negotiation",target:id,read:false},{owner,project:row.project_id,visibility:"private"});
   await touch(q,c);
@@ -46,7 +46,7 @@ export async function followupAction(q:Query,c:Context,id:string,version:number,
   requireValue(action!=="acknowledge"||data.status==="open","stale",409);
   const responses=data.responses??[];
   requireValue(responses.length<50&&(action!=="reply"||Boolean(message)),"invalid");
-  const result=await update(q,c,row,{...data,...row.data,status,responses:message?[...responses,{user:c.user.id,message,at:new Date().toISOString()}]:responses},"member");
+  const result=await update(q,c,row,{...data,...row.data,status,responses:message?[...responses,{user:c.user.id,message,at:new Date(workspaceNow(c)).toISOString()}]:responses},"member");
   const recipient=action==="resolve"?row.owner:c.space.owner;
   if(recipient!==c.user.id&&action!=="acknowledge") {
     await insert(q,c,"notification",{category:"followup",target:id,read:false},{owner:recipient,project:row.project_id,visibility:"private"});
@@ -58,7 +58,7 @@ export async function feedbackFollowups(q:Query,c:Context,target:string,note:str
   for(const row of ofKind(c.rows,"followup").filter(entry=>entry.data.target===target&&entry.data.status!=="resolved"&&
     (entry.owner===c.user.id||canManage(c,entry.project_id)))) {
     const responses=(row.data.responses as unknown[]|undefined)??[];
-    await update(q,c,row,{...row.data,status:"answered",responses:[...responses,{user:c.user.id,message:note,at:new Date().toISOString()}].slice(-50)},"member");
+    await update(q,c,row,{...row.data,status:"answered",responses:[...responses,{user:c.user.id,message:note,at:new Date(workspaceNow(c)).toISOString()}].slice(-50)},"member");
   }
 }
 

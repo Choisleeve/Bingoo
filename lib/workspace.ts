@@ -54,7 +54,7 @@ export function canSee(c:Context,row:Entry):boolean {
   if(shareMode(row,c)==="none")return false;
   if(["feedback","proposal","audit","notification","negotiation","followup"].includes(row.kind)){
     const target=c.rows.find(item=>item.id===(row.data as {target?:string}).target);
-    if(target&&["task","event","handover"].includes(target.kind)&&shareMode(target,c)!=="full")return false;
+    if(target&&["task","event","handover"].includes(target.kind)&&(!canSee(c,target)||shareMode(target,c)!=="full"||target.visibility==="busy"&&target.owner!==c.user.id))return false;
   }
   if ((row.kind==="memory"||row.kind==="rule") && (row.data as Record<string,unknown>).scope==="team" && !canManage(c)) {
     const team=ofKind(c.rows,"team").find(item=>item.id===(row.data as Record<string,unknown>).target);
@@ -71,7 +71,7 @@ export function canSee(c:Context,row:Entry):boolean {
     const data=row.data as {target?:string;facts?:{id:string}[]};
     const references=[data.target,...(data.facts??[]).map(fact=>fact.id)].filter(Boolean);
     return references.every(id=>c.rows.some(record=>record.id===id&&["event","task","handover"].includes(record.kind)&&
-      !(record.kind==="event"&&record.visibility==="busy"&&record.owner!==c.user.id)&&canSee(c,record)));
+      !(record.kind==="event"&&record.visibility==="busy"&&record.owner!==c.user.id)&&canSee(c,record)&&shareMode(record,c)==="full"));
   }
   if (row.kind==="draft"||row.kind==="audit") return row.owner===c.user.id||canManage(c,row.project_id);
   if (row.kind==="proposal" && row.data && "planKind" in row.data && row.data.planKind==="calendarBatch") {

@@ -212,7 +212,7 @@ export async function decidePortfolio(q:Query,c:Context,row:Entry<"proposal">,ve
   }else if(action==="approve"){
     requireValue(data.status==="awaiting"&&data.requiredUsers.includes(c.user.id)&&!data.approvals.some(item=>item.user===c.user.id),"forbidden",403);
     for(const move of data.moves)requireValue(get(c,move.id,"task").version===move.version,"planStale",409);
-    const approvals=[...data.approvals,{user:c.user.id,at:new Date().toISOString()}];
+    const approvals=[...data.approvals,{user:c.user.id,at:new Date(workspaceNow(c)).toISOString()}];
     await update(q,c,row,{...data,approvals,status:approvals.length===data.requiredUsers.length?"ready":"awaiting"},"member");
   }else{
     requireValue(owner,"forbidden",403);
